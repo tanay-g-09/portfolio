@@ -60,3 +60,20 @@ Add an object to `projects` in `src/content/projects.ts`. If it has a `caseStudy
 4. After the first deploy, test a share link in LinkedIn's Post Inspector to confirm the Open Graph image.
 
 `src/content/site.ts` falls back to `https://tanaygutta.vercel.app` if the variable is unset. Change that default to your real domain.
+
+## V2 notes: what changed and how to ship it safely
+
+**Interaction layer** (all in `src/components`): `Cursor` (motion-value dot and ring, fine pointers only, off for touch and reduced motion), `Loader` (first visit per session only; skipped on later visits, under reduced motion, and CSS-hidden if JavaScript fails), `ScrollProgress`, `RouteShell` + `app/template.tsx` (exit then enter transitions; back/forward untouched), `SpotlightCard`, `ParallaxImage`, `ProjectsExplorer` (filter).
+
+**Content** lives in `src/content/` (`projects.ts`, `credentials.ts`, `toolkit.ts`). Project images are illustrations generated from code and are labelled "Illustration" on the page; they are not product screenshots.
+
+**Before you deploy (nothing has been deployed from this build):**
+
+```bash
+git status                      # inspect first
+git checkout -b v2-redesign     # never work on main
+git add -A && git commit -m "Portfolio V2"
+git push -u origin v2-redesign  # no force-push
+```
+
+Vercel builds a **preview URL** for the branch. Check it on a phone and desktop. Only when you are happy, merge the branch into `main` (a normal merge or a pull request), which is what updates tanaygutta.vercel.app. No environment variables are needed, and the production domain and Vercel settings are not touched.
