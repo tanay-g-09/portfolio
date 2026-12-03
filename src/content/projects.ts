@@ -1,11 +1,14 @@
 import type { StaticImageData } from "next/image";
 import codepilotImg from "@/assets/images/codepilot.webp";
 import cryptonexImg from "@/assets/images/cryptonex.webp";
+import retensaImg from "@/assets/images/retensa.webp";
 import smartCampusImg from "@/assets/images/smart-campus.webp";
+import greedyImg from "@/assets/images/greedy-quest.webp";
 
 export type FlowStep = { title: string; detail: string };
 export type Point = { title: string; body: string };
 export type Link = { label: string; href: string };
+export type Stat = { value: string; label: string };
 
 export type CaseStudy = {
   problem: string[];
@@ -20,24 +23,46 @@ export type CaseStudy = {
   limits: string[];
 };
 
+/** Honest scope for prototypes: what exists, what is simulated, what is only planned. */
+export type ScopeGroup = { tone: "built" | "prototype" | "planned"; title: string; items: string[] };
+
+/** Filter groups on /projects. */
+export type Group = "flagship" | "competition" | "fullstack" | "learning";
+
 export type Project = {
   slug: string;
   name: string;
   tagline: string;
   summary: string;
   category: string;
-  area: string;
+  group: Group;
+  /** Classification shown as a badge, e.g. "Codeathon project". */
+  kind: string;
+  /** One honest sentence on my role and the repository. */
+  roleNote: string;
+  achievement?: { label: string; detail: string };
   stack: string[];
+  stats: Stat[];
   image: StaticImageData;
   imageAlt: string;
   repoUrl: string;
-  /** How the repository relates to me. Shown as a badge so nothing is overstated. */
-  relation: "Author" | "Open-source contributor" | "Team project";
-  relationNote: string;
   pipeline: string[];
   caseStudy?: CaseStudy;
-  /** Smart Campus is presented from README facts only. */
+  /** Presentation layout (used when there is no full case study). */
+  overview?: string[];
   highlights?: Point[];
+  scope?: ScopeGroup[];
+  limits?: string[];
+};
+
+/** Smaller public repositories: shown as compact entries, no standalone page. */
+export type Additional = {
+  name: string;
+  kind: string;
+  group: Group;
+  note: string;
+  stack: string[];
+  repoUrl: string;
 };
 
 const GH = "https://github.com/tanay-g-09";
@@ -50,13 +75,18 @@ export const projects: Project[] = [
     summary:
       "AI-assisted GitHub pull request review. FastAPI queues diff analysis and Gemini feedback, then stores the results for a Next.js dashboard.",
     category: "Developer tooling",
-    area: "Developer tooling",
+    group: "flagship",
+    kind: "Independent project",
+    roleNote: "Designed and built end to end. All six commits in the repository are mine.",
     stack: ["Python", "FastAPI", "Celery", "Redis", "PostgreSQL", "Next.js", "TypeScript", "Gemini"],
+    stats: [
+      { value: "6", label: "API routers, 18 endpoints" },
+      { value: "6", label: "rule-engine checks" },
+      { value: "62", label: "test functions" },
+    ],
     image: codepilotImg,
-    imageAlt: "Abstract render of stacked translucent panels, used as a decorative cover image.",
+    imageAlt: "Illustration of a pull request diff with flagged lines, six rule checks, a Gemini review box and a 0 to 100 risk gauge.",
     repoUrl: `${GH}/codepilot`,
-    relation: "Author",
-    relationNote: "Designed and built end to end.",
     pipeline: ["GitHub event", "Queue job", "Analyze diff", "Store review"],
     caseStudy: {
       problem: [
@@ -116,16 +146,21 @@ export const projects: Project[] = [
     name: "CryptoNex",
     tagline: "A repository inventory for post-quantum migration planning.",
     summary:
-      "Open-source platform that statically inventories cryptographic usage in a repository as evidence for post-quantum migration planning.",
+      "A static scanner that inventories cryptographic usage in a repository as evidence for post-quantum migration planning and crypto-agility.",
     category: "Security engineering",
-    area: "Security engineering",
-    stack: ["Python", "FastAPI", "React", "TypeScript"],
+    group: "competition",
+    kind: "Codeathon project",
+    roleNote:
+      "Built as part of the Grand Codeathon hosted at the Microsoft Office (organised by Forge Alumnus). The commits in this repository are mostly by another contributor; my committed work is the frontend regression test suite.",
+    stack: ["Python", "FastAPI", "React", "TypeScript", "Vitest"],
+    stats: [
+      { value: "5", label: "stages, repo to plan" },
+      { value: "22", label: "parser test cases (mine)" },
+      { value: "3", label: "evidence confidence levels" },
+    ],
     image: cryptonexImg,
-    imageAlt: "Abstract render of a concentric metal disc, used as a decorative cover image.",
+    imageAlt: "Illustration of cryptographic findings tagged confirmed, probable, weak signal or ignored, beside a concentric disc.",
     repoUrl: `${GH}/CryptoNex`,
-    relation: "Open-source contributor",
-    relationNote:
-      "Created by another developer. My contribution: regression tests for the frontend scan-response parser (merged pull request #1).",
     pipeline: ["Repository", "Evidence", "Cryptography bill of materials", "Migration plan"],
     caseStudy: {
       problem: [
@@ -159,45 +194,190 @@ export const projects: Project[] = [
       ],
       inspect: [
         { label: "Repository", href: `${GH}/CryptoNex` },
-        { label: "My contribution: parser regression tests", href: `${GH}/CryptoNex/blob/main/frontend/src/api/projects.test.ts` },
+        { label: "My contribution: parser regression tests (22 cases)", href: `${GH}/CryptoNex/blob/main/frontend/src/api/projects.test.ts` },
         { label: "Pull request #1", href: `${GH}/CryptoNex/pull/1` },
       ],
       limits: [
         "Finding a cryptographic primitive, or not finding one, does not prove an application is or is not quantum-safe. The scanner is deterministic static analysis of an initial set of APIs, and it does not decide quantum safety.",
-        "I did not design or build this system. The architecture described here is from the project’s README; my work is the frontend parser regression tests, which changed no production code.",
+        "Most of the code in this repository was committed by another contributor. The architecture described here is taken from the project’s README; my committed work is the frontend parser regression tests, which changed no production code.",
       ],
     },
   },
   {
-    slug: "smart-campus",
-    name: "Smart Campus",
-    tagline: "Campus operations in a single web application.",
+    slug: "retensa",
+    name: "Retensa",
+    tagline: "Customer churn intelligence, from risk score to retention action.",
     summary:
-      "Role-based campus management app covering timetables, attendance, marks, complaints, library and transport. A team project.",
+      "A front-end prototype of an AI churn-prediction dashboard: risk segmentation, explainable-AI views and retention recommendations, running on demo data.",
+    category: "AI analytics",
+    group: "competition",
+    kind: "Hackathon prototype",
+    roleNote:
+      "Built with a team in the eight-hour preliminary round at my college, organised by Forge Alumnus. The repository history is a single commit.",
+    achievement: {
+      label: "Top three",
+      detail: "The team placed in the top three of the preliminary round, which led to the Grand Codeathon at the Microsoft Office.",
+    },
+    stack: ["HTML", "CSS", "JavaScript", "Chart.js", "XGBoost (planned)", "SHAP (planned)", "FastAPI (planned)"],
+    stats: [
+      { value: "8", label: "dashboard pages" },
+      { value: "8 h", label: "preliminary round" },
+      { value: "Top 3", label: "of the round" },
+    ],
+    image: retensaImg,
+    imageAlt: "Illustration of a four-tier risk segmentation donut and a diverging bar chart of feature contributions.",
+    repoUrl: `${GH}/Retensa`,
+    pipeline: ["Customers", "Risk segments", "Explanation", "Retention action"],
+    overview: [
+      "Churn is cheap to ignore until it is expensive. Retensa explores what a retention team would want in front of them: which customers are at risk, why the model thinks so, and what to do about it.",
+      "What exists today is the dashboard experience: a polished front-end prototype built for the competition. The prediction pipeline behind it is designed but not built, and this page keeps those two things apart.",
+    ],
+    scope: [
+      {
+        tone: "built",
+        title: "Built",
+        items: [
+          "Eight-page dashboard: Overview, Customers, Risk Intelligence, Explainable AI, Retention Center, What-If Simulator, AI Assistant, Reports.",
+          "Searchable, filterable customer explorer with a per-customer detail view: risk probability, feature contributions, root cause and recommended strategy.",
+          "Charts for churn trend, risk mix and top churn drivers; responsive layout with a collapsible sidebar.",
+        ],
+      },
+      {
+        tone: "prototype",
+        title: "Prototype only",
+        items: [
+          "All numbers are illustrative demo data, not model output; the source says so.",
+          "The what-if simulator applies a hand-written formula, not a trained model.",
+          "The assistant returns scripted answers; there are no network calls.",
+        ],
+      },
+      {
+        tone: "planned",
+        title: "Planned, not built",
+        items: [
+          "XGBoost churn model with imbalanced-learn handling.",
+          "SHAP explanations feeding the Explainable AI view.",
+          "FastAPI service, dataset pipeline, LLM-backed assistant, tests and deployment.",
+        ],
+      },
+    ],
+    limits: [
+      "No trained model exists yet. Nothing on this page should be read as a prediction accuracy claim.",
+      "The top-three placement is the team’s result in the preliminary round, as reported by me; the repository itself contains no record of the event.",
+    ],
+  },
+  {
+    slug: "smart-campus",
+    name: "Smart Campus Management System",
+    tagline: "One platform for the many things a college campus runs on.",
+    summary:
+      "A full-stack campus platform with four roles, covering timetables, attendance, marks, complaints, library, transport and announcements.",
     category: "Full-stack web",
-    area: "Full-stack web",
-    stack: ["React", "TypeScript", "Express", "Prisma", "PostgreSQL", "Tailwind CSS"],
+    group: "fullstack",
+    kind: "Full-stack project",
+    roleNote:
+      "I own the repository. My commits add the automated test suites, GitHub Actions CI, the real Section H timetable data with calendar export, security hardening and the deployment setup.",
+    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Express", "Prisma", "PostgreSQL", "GitHub Actions"],
+    stats: [
+      { value: "57", label: "REST routes" },
+      { value: "26", label: "Prisma models" },
+      { value: "4", label: "user roles" },
+      { value: "30", label: "page components" },
+    ],
     image: smartCampusImg,
-    imageAlt: "Abstract architectural model of a campus, used as a decorative cover image.",
+    imageAlt: "Illustration of a weekly timetable grid beside a platform node connected to student, faculty, admin and staff roles.",
     repoUrl: `${GH}/smart-campus-management-system`,
-    relation: "Team project",
-    relationNote:
-      "Built by a small team. The README lists my contributions as API testing and validation, edge-case and debugging work, and documentation.",
     pipeline: ["Student", "Faculty", "Admin", "Staff"],
+    overview: [
+      "Campus life runs on scattered tools: a timetable on a notice board, complaints on paper, library records in a register. The goal here is to unify those activities into one platform with the right view for each role.",
+      "The numbers on this page were counted from the code (routes, models, pages), not copied from the README.",
+    ],
     highlights: [
-      { title: "Four roles", body: "Students, faculty, admins and campus staff each get their own views: attendance, marks entry, complaint assignment, task queues, a library, transport routes and an academic calendar." },
-      { title: "Real timetable data", body: "The demo uses an actual CSE III B.Tech Section H timetable, including parallel lab batches and Saturday classes." },
-      { title: "Tested", body: "The README reports 43 offline tests and 138 API integration tests run against PostgreSQL in CI, including a role-by-endpoint permission matrix and a concurrent-borrow race in the library." },
-      { title: "Hardened", body: "Pinned JWT algorithm, rejected weak secrets in production, rate limits, validated uploads and one-hour signed file links." },
-      { title: "Honest gaps", body: "The README lists known limitations itself, such as read-only facilities, no library fines and no live bus tracking." },
+      { title: "Four roles, one platform", body: "Students, faculty, admins and campus staff each get their own navigation and dashboards. Role-specific access is enforced in the API, and a role-by-endpoint permission matrix is covered by the API tests." },
+      { title: "Real timetable data", body: "The seed data is an actual III B.Tech CSE Section H timetable, rendered as a week or day grid and exportable as an .ics calendar file." },
+      { title: "Complaints with a trail", body: "Complaints carry status events and can be assigned to maintenance tasks, so a request has a visible history from filing to resolution." },
+      { title: "Library and transport", body: "Book catalogue with borrow and return flows and loan tracking, plus bus routes, stops and passes." },
+      { title: "Academics", body: "Attendance with per-subject views, marks entry for faculty, a course catalogue with materials, and an academic calendar." },
+      { title: "Testing and CI", body: "Counted from the test files: 54 offline tests and 104 API integration tests. A GitHub Actions workflow runs both storage modes against PostgreSQL, checks that migrations match the schema, builds both apps and runs the API tests." },
+      { title: "Hardening and deployment", body: "Signed, expiring file links, validated uploads, rate limits and a written deployment guide for Vercel and a hosted database." },
+    ],
+    limits: [
+      "No live demo is linked, because the repository does not contain a verified deployment URL.",
+      "The README’s own known-gaps list applies: facilities are read-only, the library has no fines, there is no live bus tracking and the UI has not been fully click-tested in a browser.",
+    ],
+  },
+  {
+    slug: "greedy-quest",
+    name: "Greedy Quest",
+    tagline: "Can you reach the treasure before the algorithm?",
+    summary:
+      "A small web game that teaches Greedy Best-First Search: play the maze yourself, then watch the algorithm search and find where its heuristic fails.",
+    category: "Algorithms and games",
+    group: "learning",
+    kind: "Learning project",
+    roleNote: "Solo project. The footer describes it as an AI project-based-learning demo.",
+    stack: ["Python", "Flask", "JavaScript", "pytest"],
+    stats: [
+      { value: "4", label: "board sizes" },
+      { value: "6", label: "challenge levels" },
+      { value: "3", label: "commits" },
+    ],
+    image: greedyImg,
+    imageAlt: "Grid maze with explored cells tinted and the found path traced from start to goal, drawn by running the search.",
+    repoUrl: `${GH}/Greedy-Quest`,
+    pipeline: ["Play", "Solve", "Replay", "Compare"],
+    overview: [
+      "Greedy Best-First Search always expands the cell that looks closest to the goal. That makes it fast, and sometimes badly wrong. Greedy Quest turns that trade-off into something you can feel by playing it.",
+      "It is a small project and presented as one. The cover image is not a screenshot: it is drawn from a real run of the same algorithm on a sample grid.",
+    ],
+    highlights: [
+      { title: "Heuristic search", body: "Greedy Best-First Search with a Manhattan-distance heuristic on a grid with walls and traps." },
+      { title: "Watch the AI think", body: "A step-by-step replay of the search, with a live readout of what the algorithm is exploring." },
+      { title: "Challenge levels", body: "Six hand-built levels, including “Greedy Trap” and “Dead End”, designed to expose where the heuristic misleads the search." },
+      { title: "Procedural boards", body: "Four difficulty sizes from 10×10 to 40×40. Generated maps are checked for solvability with a breadth-first search before they are served." },
+      { title: "Algorithm lab", body: "A comparison page for BFS, DFS, greedy best-first and A*." },
+      { title: "Tested", body: "A pytest suite covers the game model, map generation and the API." },
+    ],
+    limits: [
+      "It is a Flask web application with a JavaScript front end, not a desktop game, and has no README or deployed demo.",
+      "There is no leaderboard or database; game state lives in the session.",
     ],
   },
 ];
 
-export const otherWork = [
-  { name: "EnergyAI", note: "Renewable energy site recommender combining NASA POWER, OpenWeatherMap and elevation data in a scoring model." },
-  { name: "Retensa", note: "Team prototype of a churn and retention dashboard with explainable-AI breakdowns on seeded data." },
-  { name: "Greedy Quest", note: "Maze game with a Greedy Best-First Search solver and a BFS, DFS, GBFS and A* explainer." },
+export const additional: Additional[] = [
+  {
+    name: "EnergyAI",
+    kind: "Independent project",
+    group: "fullstack",
+    note: "Renewable-energy site recommendation platform (GridSense in its package config). The public repository holds the project documentation, code-review notes and configuration; the application source is not published here.",
+    stack: ["React", "Vite", "Firebase", "Gemini"],
+    repoUrl: `${GH}/EnergyAI`,
+  },
+  {
+    name: "Data Cleaning using Pandas",
+    kind: "Learning project",
+    group: "learning",
+    note: "README documenting an eight-step cleaning workflow on the Online Retail II dataset of about 1.07 million rows. The notebook and data are not in this repository.",
+    stack: ["Python", "Pandas", "Jupyter"],
+    repoUrl: `${GH}/Data-Cleaning-using-Pandas`,
+  },
+  {
+    name: "Kobe Bryant tribute website",
+    kind: "Learning project",
+    group: "learning",
+    note: "Four-page static tribute site with a page-transition overlay and an email-ready contact form, built to practise HTML, CSS and vanilla JavaScript. Its photographs are not reused on this site.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    repoUrl: `${GH}/kobe-bryant-website`,
+  },
+  {
+    name: "This portfolio",
+    kind: "Independent project",
+    group: "fullstack",
+    note: "The site you are reading: Next.js App Router, TypeScript, Tailwind CSS and Motion, rebuilt from a Framer template export.",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Motion"],
+    repoUrl: `${GH}/portfolio`,
+  },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

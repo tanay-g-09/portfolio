@@ -1,7 +1,7 @@
-import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { ArrowLink } from "./ArrowLink";
-import { Badge } from "./ProjectCards";
+import { Achievement, Badge, StatRow } from "./ProjectCards";
+import { ParallaxImage } from "./ParallaxImage";
 import { CopyButton } from "./CopyButton";
 import { FlowDiagram } from "./FlowDiagram";
 import { Lines } from "./Lines";
@@ -35,24 +35,24 @@ function PointList({ items }: { items: { title: string; body: string }[] }) {
 export function ProjectHero({ p }: { p: Project }) {
   return (
     <header className="wrap pt-32 sm:pt-40">
-      <p className="label mb-6 text-fg-muted">{p.area} · {p.stack.slice(0, 2).join(" · ")}</p>
+      <p className="label mb-6 text-fg-muted">{p.category} · {p.stack.slice(0, 2).join(" · ")}</p>
       <Lines as="h1" immediate lines={[p.name]} className="display text-display" />
       <Reveal delay={0.2}>
         <p className="mt-6 max-w-2xl text-lead uppercase text-fg-muted">{p.tagline}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Badge>{p.relation}</Badge>
-          <span className="text-sm text-fg-muted">{p.relationNote}</span>
+          <Badge>{p.kind}</Badge>
+          <span className="max-w-2xl text-sm text-fg-muted">{p.roleNote}</span>
         </div>
+        {p.achievement && <Achievement a={p.achievement} />}
+        <StatRow stats={p.stats} />
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
           <ArrowLink href={p.repoUrl} external className="min-w-[15rem]">Source on GitHub</ArrowLink>
           <CopyButton text={`git clone ${p.repoUrl}.git`} label="Copy clone command" />
         </div>
       </Reveal>
-      <Reveal delay={0.3} className="mt-14">
-        <div className="overflow-hidden rounded-lg border border-line">
-          <Image src={p.image} alt={p.imageAlt} priority sizes="(min-width: 1440px) 1344px, 92vw" placeholder="blur" className="aspect-[16/7] w-full object-cover" />
-        </div>
-        <p className="label mt-3 text-fg-subtle">Decorative cover image, not a screenshot of the product.</p>
+      <Reveal delay={0.3} className="mx-auto mt-14 max-w-5xl">
+        <ParallaxImage src={p.image} alt={p.imageAlt} priority sizes="(min-width: 1440px) 1344px, 92vw" className="aspect-[16/10] rounded-lg border border-line" range={2} />
+        <p className="label mt-3 text-fg-subtle">Illustration, not a screenshot of the product.</p>
       </Reveal>
     </header>
   );
@@ -102,17 +102,42 @@ export function CaseStudyView({ p }: { p: Project }) {
   );
 }
 
+const tone = { built: "text-accent", prototype: "text-fg", planned: "text-fg-subtle" } as const;
+
 export function PresentationView({ p }: { p: Project }) {
+  let n = 0;
+  const num = () => String(++n).padStart(2, "0");
   return (
     <div className="wrap mt-16 sm:mt-24">
-      <Block n="01" title="What it is">
-        <div className="prose-tg"><p>{p.summary}</p><p>This is a concise project presentation built only from the repository’s README. It is not a full engineering write-up, because the repository does not document design decisions in enough depth to write one honestly.</p></div>
+      <Block n={num()} title="What it is">
+        <div className="prose-tg">{(p.overview ?? [p.summary]).map((t) => <p key={t}>{t}</p>)}</div>
       </Block>
-      <Block n="02" title="From the README"><PointList items={p.highlights ?? []} /></Block>
-      <Block n="03" title="Stack">
+      {p.highlights && p.highlights.length > 0 && <Block n={num()} title="Highlights"><PointList items={p.highlights} /></Block>}
+      {p.scope && (
+        <Block n={num()} title="Built, prototype, planned">
+          <div className="grid gap-8 md:grid-cols-2">
+            {p.scope.map((g) => (
+              <div key={g.title}>
+                <h3 className={`label mb-3 ${tone[g.tone]}`}>{g.title}</h3>
+                <ul className="flex flex-col gap-2 text-fg-muted">
+                  {g.items.map((i) => <li key={i} className="flex gap-3"><span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-line-strong" />{i}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Block>
+      )}
+      <Block n={num()} title="Stack">
         <ul className="flex flex-wrap gap-2">{p.stack.map((s) => <li key={s} className="chip">{s}</li>)}</ul>
       </Block>
-      <Block n="04" title="Inspect it yourself">
+      {p.limits && p.limits.length > 0 && (
+        <Block n={num()} title="What this does not claim">
+          <ul className="prose-tg flex flex-col gap-3">
+            {p.limits.map((l) => <li key={l} className="flex gap-3"><span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-accent" />{l}</li>)}
+          </ul>
+        </Block>
+      )}
+      <Block n={num()} title="Inspect it yourself">
         <ArrowLink href={p.repoUrl} external className="w-full max-w-xl">Repository and README</ArrowLink>
       </Block>
     </div>

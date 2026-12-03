@@ -3,6 +3,10 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { Cursor } from "@/components/Cursor";
+import { Loader } from "@/components/Loader";
+import { RouteShell } from "@/components/RouteShell";
+import { ScrollProgress } from "@/components/ScrollProgress";
 import { site } from "@/content/site";
 
 const gambarino = localFont({
@@ -49,10 +53,19 @@ const jsonLd = {
   alumniOf: "Geethanjali College of Engineering and Technology",
 };
 
+const BOOT = `try{if(sessionStorage.getItem("tg-boot"))document.documentElement.dataset.boot="skip"}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${gambarino.variable} ${switzer.variable}`}>
+    <html lang="en" className={`${gambarino.variable} ${switzer.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Runs before first paint: skip the loader if it already played this session. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
       <body>
+        <Loader />
+        <ScrollProgress />
+        <Cursor />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-fg focus:px-3 focus:py-2 focus:text-bg"
@@ -60,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Nav />
-        <main id="main">{children}</main>
+        <main id="main"><RouteShell>{children}</RouteShell></main>
         <Footer />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>

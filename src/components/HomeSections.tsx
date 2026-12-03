@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Github, Linkedin } from "./BrandIcons";
-import { toolkit } from "@/content/toolkit";
-import { credentialGroups } from "@/content/credentials";
+import { salesforce, toolkit } from "@/content/toolkit";
+import { credentialGroups, professional } from "@/content/credentials";
 import { education, experience } from "@/content/experience";
-import { projects } from "@/content/projects";
+import { additional, projects } from "@/content/projects";
 import { site } from "@/content/site";
 import { ArrowLink } from "./ArrowLink";
 import { CopyButton } from "./CopyButton";
 import { Lines } from "./Lines";
-import { FeaturedProject, ProjectTile } from "./ProjectCards";
+import { AdditionalItem, FeaturedProject, ProjectTile } from "./ProjectCards";
+import { SpotlightCard } from "./SpotlightCard";
 import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 
@@ -26,6 +27,12 @@ export function ProjectsSection() {
         {rest.map((p, i) => (
           <ProjectTile key={p.slug} p={p} index={i} />
         ))}
+      </div>
+      <div className="mt-16">
+        <h3 className="label mb-2 text-fg-subtle">More public repositories</h3>
+        <ul className="grid gap-x-12 md:grid-cols-2">
+          {additional.map((a) => <AdditionalItem key={a.name} a={a} />)}
+        </ul>
       </div>
       <Reveal className="mt-14">
         <ArrowLink href="/projects" className="min-w-[16rem]">All projects</ArrowLink>
@@ -58,8 +65,30 @@ export function ToolkitSection() {
             </Reveal>
           ))}
         </dl>
+        <SalesforcePanel />
       </div>
     </section>
+  );
+}
+
+function SalesforcePanel() {
+  return (
+    <Reveal className="mt-16">
+      <SpotlightCard className="card p-6 sm:p-10">
+        <p className="label text-accent">Salesforce · {salesforce.issued}</p>
+        <h3 className="display mt-4 text-h2">{salesforce.credential}</h3>
+        <p className="mt-4 max-w-2xl text-fg-muted">{salesforce.summary}</p>
+        <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {salesforce.topics.map((t) => (
+            <li key={t.title} className="border-t border-line pt-4">
+              <h4 className="label text-fg">{t.title}</h4>
+              <p className="mt-2 text-sm text-fg-muted">{t.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="label mt-8 text-fg-subtle">Credential ID {salesforce.credentialId}</p>
+      </SpotlightCard>
+    </Reveal>
   );
 }
 
@@ -104,10 +133,33 @@ export function ExperienceSection() {
   );
 }
 
+function CredItem({ c }: { c: (typeof credentialGroups)[number]["items"][number] }) {
+  return (
+    <li className="border-t border-line py-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="uppercase text-fg">{c.title}</p>
+        {c.date && <p className="label shrink-0 text-fg-subtle">{c.date}</p>}
+      </div>
+      <p className="mt-1 text-sm text-fg-muted">
+        {c.issuer}{c.detail ? ` · ${c.detail}` : ""}
+        {c.verifyUrl && (
+          <>
+            {" · "}
+            <a href={c.verifyUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-accent">
+              Verify<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </>
+        )}
+      </p>
+    </li>
+  );
+}
+
 export function CredentialsSection() {
-  const pro = credentialGroups.find((g) => g.id === "professional")!;
-  const order = ["coursework", "hackathons", "simulations"];
-  const rest = order.map((id) => credentialGroups.find((g) => g.id === id)!);
+  const get = (id: string) => credentialGroups.find((g) => g.id === id)!;
+  const coursework = get("coursework");
+  const comps = get("competitions");
+  const sims = get("simulations");
   return (
     <section id="credentials" className="border-t border-line" aria-labelledby="cred-h">
       <div className={sectionCls}>
@@ -115,43 +167,31 @@ export function CredentialsSection() {
         <SectionHead
           eyebrow="04 / Credentials"
           lines={["Selected credentials"]}
-          intro="Grouped by what they are: a professional certification is not the same thing as a job simulation, and I’d rather you could tell at a glance."
+          intro="Grouped by what they are: a professional certification is not a course, and neither is a job simulation. You should be able to tell at a glance."
         />
-        <Reveal className="card mb-6 grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <p className="label text-accent">{pro.title}</p>
-            <h3 className="display mt-4 text-h3">{pro.items[0].title}</h3>
-            <p className="mt-3 text-fg-muted">{pro.items[0].issuer} · {pro.items[0].date}</p>
-          </div>
-          <p className="label text-fg-subtle">{pro.items[0].detail}</p>
+        <Reveal className="mb-6">
+          <SpotlightCard className="card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="label text-accent">Professional certification</p>
+              <h3 className="display mt-4 text-h3">{professional.title}</h3>
+              <p className="mt-3 text-fg-muted">{professional.issuer} · {professional.date}</p>
+            </div>
+            <p className="label text-fg-subtle">{professional.detail}</p>
+          </SpotlightCard>
         </Reveal>
         <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
-          {rest.map((g) => (
-            <Reveal key={g.id} className={g.id === "simulations" ? "md:col-span-2" : ""}>
-              <h3 className="label mb-2 text-fg-subtle">{g.title}</h3>
-              <ul className={g.id === "simulations" ? "grid gap-x-12 md:grid-cols-2" : ""}>
-                {g.items.map((c) => (
-                  <li key={c.title} className="border-t border-line py-4">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <p className="uppercase text-fg">{c.title}</p>
-                      {c.date && <p className="label shrink-0 text-fg-subtle">{c.date}</p>}
-                    </div>
-                    <p className="mt-1 text-sm text-fg-muted">
-                      {c.issuer}{c.detail ? ` · ${c.detail}` : ""}
-                      {c.verifyUrl && (
-                        <>
-                          {" · "}
-                          <a href={c.verifyUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-accent">
-                            Verify<span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                        </>
-                      )}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+          {[coursework, comps].map((g) => (
+            <Reveal key={g.id}>
+              <h3 className="label text-fg-subtle">{g.title}</h3>
+              <p className="mb-2 mt-1 text-sm text-fg-subtle">{g.blurb}</p>
+              <ul>{g.items.map((c) => <CredItem key={c.title} c={c} />)}</ul>
             </Reveal>
           ))}
+          <Reveal className="md:col-span-2">
+            <h3 className="label text-fg-subtle">{sims.title}</h3>
+            <p className="mb-2 mt-1 text-sm text-fg-subtle">{sims.blurb}</p>
+            <ul className="grid gap-x-12 md:grid-cols-2">{sims.items.map((c) => <CredItem key={c.title} c={c} />)}</ul>
+          </Reveal>
         </div>
       </div>
     </section>
