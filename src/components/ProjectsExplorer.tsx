@@ -14,6 +14,7 @@ const FILTERS: { id: Group | "all"; label: string }[] = [
   { id: "flagship", label: "Flagship" },
   { id: "competition", label: "Competitions" },
   { id: "fullstack", label: "Full-stack" },
+  { id: "cloud", label: "Cloud" },
   { id: "learning", label: "Learning" },
 ];
 

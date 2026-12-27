@@ -3,19 +3,45 @@ export type SkillGroup = { title: string; note?: string; items: string[] };
 /** Source: résumé skills section, plus technologies evidenced in the project repositories. */
 export const toolkit: SkillGroup[] = [
   { title: "Languages", items: ["Python", "Java", "JavaScript", "TypeScript", "C", "SQL"] },
-  { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS"] },
+  { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Vite"] },
   {
     title: "Backend",
-    items: ["FastAPI", "Flask", "Express", "Celery", "Prisma", "REST API design", "JWT auth"],
+    items: ["FastAPI", "Flask", "Express", "Celery", "Prisma", "REST API design"],
   },
-  { title: "Databases & infrastructure", items: ["PostgreSQL", "Redis", "Docker", "GitHub Actions"] },
   {
-    title: "AI & analytics",
-    items: ["Google Gemini API", "Pandas", "NumPy", "Jupyter", "EDA & data cleaning"],
+    title: "AI & data",
+    items: ["LLM integration (Gemini, Groq)", "Pandas", "NumPy", "Jupyter", "Data cleaning & pipelines", "EDA"],
     note: "XGBoost and SHAP: familiarity through project work.",
   },
+  {
+    title: "Cloud (AWS, learning)",
+    items: ["Lambda", "DynamoDB", "S3", "API Gateway", "Cognito", "EventBridge", "CloudWatch", "IAM", "SAM"],
+    note: "Used in two projects, tested against emulators. Preparing for the AWS Certified Cloud Practitioner exam.",
+  },
+  {
+    title: "Security practices",
+    items: ["Least-privilege IAM", "JWT & Cognito auth", "Role-based access control", "HMAC webhook verification", "AES-256-GCM", "SHA-256 integrity checks", "Secret redaction", "Prompt-injection flagging"],
+  },
+  { title: "Databases & infrastructure", items: ["PostgreSQL", "Redis", "Docker", "GitHub Actions"] },
   { title: "Developer tools", items: ["Git", "Unit & API testing", "CI pipelines"] },
 ];
+
+export type Interest = { tag: string; title: string; body: string };
+
+/** Interests as stated by me. Each body says what I am actually doing about it. */
+export const interests = {
+  intro: "What I read about, practise and do outside coursework. Some of it already shows up in the projects above, and some is still just curiosity.",
+  items: [
+    { tag: "Exploring", title: "AI security & governance", body: "How to use models without trusting them blindly: redaction, prompt-injection flagging, validated outputs and human approval. IncidentIQ and HearthNet are my practice ground." } satisfies Interest,
+    { tag: "Exploring", title: "Cyber security", body: "A first look through the Deloitte, Mastercard and Tata cybersecurity simulations, plus the security side of the projects I build." },
+    { tag: "Learning", title: "Cloud on AWS", body: "Serverless building blocks, IAM and reliability. I’m preparing for the AWS Certified Cloud Practitioner exam." },
+    { tag: "Interested in", title: "Machine learning", body: "Applied ML, from cleaning data to explaining a model’s prediction." },
+    { tag: "Interested in", title: "Geospatial AI", body: "Using maps and location data in AI systems." },
+    { tag: "Interested in", title: "NLP for Indian languages", body: "Language tools that work beyond English. I speak English, Telugu (native) and Hindi." },
+    { tag: "Practice", title: "Competitive programming", body: "Regular problem-solving on LeetCode and CodeChef." },
+    { tag: "Off screen", title: "Basketball", body: "I play basketball." },
+  ],
+};
 
 export type SalesforceTopic = { title: string; body: string };
 

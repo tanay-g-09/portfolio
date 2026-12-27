@@ -6,7 +6,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Projects by Tanay Gutta: CodePilot AI, CryptoNex, Retensa, Smart Campus and more, each linked to its public GitHub repository and classified honestly.",
+  description: "Projects by Tanay Gutta: IncidentIQ, CodePilot AI, HearthNet, Automated Data Resilience, CryptoNex and more, each linked to its public GitHub repository and classified honestly.",
 };
 
 export default function ProjectsIndex() {

@@ -3,13 +3,13 @@ export const site = {
   role: "Software Engineering / Applied AI",
   headline: "Building intelligent systems for real problems.",
   intro:
-    "Computer science undergraduate building AI-powered applications and the backend systems that make them useful.",
+    "Computer science undergraduate building secure, AI-integrated and cloud-backed systems, with a person in the loop by design.",
   description:
-    "Explore Tanay Gutta’s software engineering projects, technical skills and credentials.",
+    "Tanay Gutta is a computer science student and Salesforce Certified Platform Developer building secure, AI-integrated and cloud-backed systems. Projects, skills, credentials and interests.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tanaygutta.vercel.app",
   email: "guttatanay09@gmail.com",
   location: "Hyderabad, Telangana",
-  resumeHref: "/resume/Tanay_Gutta_Resume.pdf",
+  resumeHref: "/resume/Tanay-Gutta-Resume.pdf",
   links: {
     github: "https://github.com/tanay-g-09",
     linkedin: "https://www.linkedin.com/in/tanay-gutta-01982530a/",
@@ -21,5 +21,6 @@ export const nav = [
   { id: "experience", label: "Experience" },
   { id: "toolkit", label: "Toolkit" },
   { id: "credentials", label: "Credentials" },
+  { id: "interests", label: "Interests" },
   { id: "contact", label: "Contact" },
 ] as const;

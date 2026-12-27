@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Github, Linkedin } from "./BrandIcons";
-import { salesforce, toolkit } from "@/content/toolkit";
-import { credentialGroups, professional } from "@/content/credentials";
+import { interests, salesforce, toolkit } from "@/content/toolkit";
+import { assessment, credentialGroups, inPreparation, professional } from "@/content/credentials";
 import { education, experience } from "@/content/experience";
 import { additional, projects } from "@/content/projects";
 import { site } from "@/content/site";
@@ -17,15 +17,18 @@ import { SectionHead } from "./SectionHead";
 const sectionCls = "wrap py-[var(--spacing-section)]";
 
 export function ProjectsSection() {
-  const [featured, ...rest] = projects;
+  const flagships = projects.filter((p) => p.group === "flagship");
+  const rest = projects.filter((p) => p.group !== "flagship");
   return (
     <section id="projects" className={sectionCls} aria-labelledby="projects-h">
       <h2 id="projects-h" className="sr-only">Selected projects</h2>
       <SectionHead eyebrow="01 / Selected work" lines={["Selected projects"]} />
-      <FeaturedProject p={featured} />
+      <div className="flex flex-col gap-10">
+        {flagships.map((p, i) => <FeaturedProject key={p.slug} p={p} index={i + 1} />)}
+      </div>
       <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-6">
         {rest.map((p, i) => (
-          <ProjectTile key={p.slug} p={p} index={i} />
+          <ProjectTile key={p.slug} p={p} index={i % 2} />
         ))}
       </div>
       <div className="mt-16">
@@ -169,16 +172,28 @@ export function CredentialsSection() {
           lines={["Selected credentials"]}
           intro="Grouped by what they are: a professional certification is not a course, and neither is a job simulation. You should be able to tell at a glance."
         />
-        <Reveal className="mb-6">
-          <SpotlightCard className="card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
-            <div>
-              <p className="label text-accent">Professional certification</p>
-              <h3 className="display mt-4 text-h3">{professional.title}</h3>
-              <p className="mt-3 text-fg-muted">{professional.issuer} · {professional.date}</p>
-            </div>
-            <p className="label text-fg-subtle">{professional.detail}</p>
-          </SpotlightCard>
-        </Reveal>
+        <div className="mb-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <Reveal>
+            <SpotlightCard className="card flex h-full flex-col justify-between gap-8 p-6 sm:p-8">
+              <div>
+                <p className="label text-accent">Professional certification</p>
+                <h3 className="display mt-4 text-h3">{professional.title}</h3>
+                <p className="mt-3 text-fg-muted">{professional.issuer} · {professional.date}</p>
+              </div>
+              <p className="label text-fg-subtle">{professional.detail}</p>
+            </SpotlightCard>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <SpotlightCard className="card flex h-full flex-col justify-between gap-8 p-6 sm:p-8">
+              <div>
+                <p className="label text-fg-muted">Industry assessment</p>
+                <h3 className="display mt-4 text-h3">{assessment.title}</h3>
+                <p className="mt-3 text-fg-muted">{assessment.issuer} · {assessment.date}</p>
+              </div>
+              <p className="label text-fg-subtle">{assessment.detail} · In preparation: {inPreparation}</p>
+            </SpotlightCard>
+          </Reveal>
+        </div>
         <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
           {[coursework, comps].map((g) => (
             <Reveal key={g.id}>
@@ -198,6 +213,28 @@ export function CredentialsSection() {
   );
 }
 
+export function InterestsSection() {
+  return (
+    <section id="interests" className="border-t border-line" aria-labelledby="int-h">
+      <div className={sectionCls}>
+        <h2 id="int-h" className="sr-only">Interests</h2>
+        <SectionHead eyebrow="05 / Interests" lines={["What I’m exploring", "and enjoy"]} intro={interests.intro} />
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {interests.items.map((it, i) => (
+            <Reveal as="li" key={it.title} delay={(i % 3) * 0.06}>
+              <SpotlightCard className="card h-full p-6">
+                <p className="label text-accent">{it.tag}</p>
+                <h3 className="display mt-4 text-h3">{it.title}</h3>
+                <p className="mt-3 text-sm text-fg-muted">{it.body}</p>
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function PresenceSection() {
   const items = [
     { label: "GitHub", sub: "Source for every project on this site", href: site.links.github, Icon: Github },
@@ -207,7 +244,7 @@ export function PresenceSection() {
     <section id="presence" className="border-t border-line" aria-labelledby="pres-h">
       <div className={sectionCls}>
         <h2 id="pres-h" className="sr-only">Professional presence</h2>
-        <SectionHead eyebrow="05 / Professional presence" lines={["Find me online"]} />
+        <SectionHead eyebrow="06 / Professional presence" lines={["Find me online"]} />
         <ul className="grid gap-4 md:grid-cols-2">
           {items.map(({ label, sub, href, Icon }, i) => (
             <Reveal as="li" key={label} delay={i * 0.08}>
@@ -236,7 +273,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="border-t border-line" aria-labelledby="contact-h">
       <div className="wrap flex flex-col items-center gap-10 py-[var(--spacing-section)] text-center">
-        <p className="label text-fg-muted">Contact</p>
+        <p className="label text-fg-muted">Contact · open to SWE internships and SDE roles</p>
         <Lines lines={["Have an interesting problem?", "Let’s build something."]} className="display text-[clamp(2.25rem,1rem+5.4vw,5.5rem)]" />
         <Reveal className="flex flex-col items-center gap-6">
           <ArrowLink href={site.links.linkedin} external className="min-w-[18rem]">Connect on LinkedIn</ArrowLink>
