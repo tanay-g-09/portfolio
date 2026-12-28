@@ -10,7 +10,7 @@ export const experience: Entry[] = [
   {
     title: "Data Analysis Intern",
     org: "Vijas Technology Pvt Ltd",
-    period: "June 2026",
+    period: "1 – 30 June 2026",
     location: "Remote",
     points: [
       "Cleaned and analysed the Online Retail II dataset (1.07M transaction records) in Pandas: removed duplicates, cancelled orders and invalid values, engineered a revenue feature and applied IQR outlier filtering before EDA.",

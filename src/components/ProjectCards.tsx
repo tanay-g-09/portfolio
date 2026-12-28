@@ -42,12 +42,12 @@ const IllustrationTag = () => (
 );
 
 /** Large card for the flagship project. */
-export function FeaturedProject({ p }: { p: Project }) {
+export function FeaturedProject({ p, index = 1 }: { p: Project; index?: number }) {
   return (
     <Reveal>
       <SpotlightCard as="article" className="card group p-4 sm:p-6">
         <p className="label mb-5 flex flex-wrap items-center gap-3 text-fg-muted">
-          <span>01 / Flagship case study</span>
+          <span>{String(index).padStart(2, "0")} / Flagship case study</span>
           <Badge>{p.kind}</Badge>
         </p>
         <div data-cursor="card" data-cursor-label="Open" className="relative">

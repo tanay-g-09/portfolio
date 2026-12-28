@@ -77,3 +77,7 @@ git push -u origin v2-redesign  # no force-push
 ```
 
 Vercel builds a **preview URL** for the branch. Check it on a phone and desktop. Only when you are happy, merge the branch into `main` (a normal merge or a pull request), which is what updates tanaygutta.vercel.app. No environment variables are needed, and the production domain and Vercel settings are not touched.
+
+## Content update, December 2026
+
+Added IncidentIQ, HearthNet and Automated Data Resilience (full pages) and StudyTracker (compact entry); a new Interests section; the AWS Cloud Practitioner assessment and the newer Forage, CodeChef and event certificates; and the updated résumé at `public/resume/Tanay-Gutta-Resume.pdf`. Project counts on each page come from running the repositories' own test suites.

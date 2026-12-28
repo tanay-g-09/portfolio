@@ -4,6 +4,9 @@ import cryptonexImg from "@/assets/images/cryptonex.webp";
 import retensaImg from "@/assets/images/retensa.webp";
 import smartCampusImg from "@/assets/images/smart-campus.webp";
 import greedyImg from "@/assets/images/greedy-quest.webp";
+import incidentiqImg from "@/assets/images/incidentiq.webp";
+import hearthnetImg from "@/assets/images/hearthnet.webp";
+import resilienceImg from "@/assets/images/resilience.webp";
 
 export type FlowStep = { title: string; detail: string };
 export type Point = { title: string; body: string };
@@ -27,7 +30,7 @@ export type CaseStudy = {
 export type ScopeGroup = { tone: "built" | "prototype" | "planned"; title: string; items: string[] };
 
 /** Filter groups on /projects. */
-export type Group = "flagship" | "competition" | "fullstack" | "learning";
+export type Group = "flagship" | "competition" | "fullstack" | "cloud" | "learning";
 
 export type Project = {
   slug: string;
@@ -68,6 +71,81 @@ export type Additional = {
 const GH = "https://github.com/tanay-g-09";
 
 export const projects: Project[] = [
+  {
+    slug: "incidentiq",
+    name: "IncidentIQ",
+    tagline: "Incident investigation where the backend, not the model, decides the risk.",
+    summary:
+      "Evidence-led AI incident investigation. Logs are redacted and de-duplicated before any LLM call, the model's output is checked against the real evidence, and a person approves anything risky.",
+    category: "AI engineering",
+    group: "flagship",
+    kind: "Independent project",
+    roleNote: "Designed and built end to end. All three commits in the repository are mine.",
+    stack: ["Python", "FastAPI", "SQLAlchemy", "React", "TypeScript", "Vite", "Groq", "Hindsight", "Docker Compose"],
+    stats: [
+      { value: "58", label: "backend tests" },
+      { value: "9", label: "frontend tests" },
+      { value: "1", label: "LLM call per investigation" },
+    ],
+    image: incidentiqImg,
+    imageAlt: "Illustration of the IncidentIQ pipeline: redacted logs, past-incident recall, one structured model call and backend checks, ending in a high-risk suggestion that needs an approval note.",
+    repoUrl: `${GH}/IncidentIQ`,
+    pipeline: ["Redact & dedupe", "Recall", "One LLM call", "Validate", "Human approves"],
+    caseStudy: {
+      problem: [
+        "During an incident an engineer is reading thousands of log lines under time pressure. Pasting them into an LLM is tempting, but raw logs carry secrets, cost tokens, and the answer comes back as confident prose that may cite evidence which never existed or suggest a command that makes things worse.",
+        "IncidentIQ explores how to use a model for the thinking while keeping the dangerous parts, secrets, risk and approval, in ordinary code that can be tested.",
+      ],
+      solution: [
+        "You create an incident and paste the evidence. The backend redacts secrets, groups duplicate lines and flags text that looks like instructions, all without a model. It then recalls similar past incidents from a memory service and makes a single structured call to the model.",
+        "The response is validated against the real evidence: references to lines or memories that do not exist are dropped. The backend assigns risk and decides whether approval is required. A person accepts or rejects each recommendation, and the outcome is recorded so that later incidents can recall it.",
+      ],
+      flow: [
+        { title: "Create incident", detail: "Evidence is pasted or uploaded and size-checked before anything else happens." },
+        { title: "Redact and de-duplicate", detail: "Regex redaction of secrets, grouping of repeated lines, truncation, and flagging of instruction-like text. No model involved." },
+        { title: "Recall", detail: "Similar past incidents come back from the Hindsight memory service. If it is unreachable, the run continues and says so." },
+        { title: "One structured LLM call", detail: "A compact payload goes to Groq with JSON output and a low temperature. The model suggests; it does not decide." },
+        { title: "Backend validation", detail: "Invented evidence and memory references are removed, and the backend sets risk and the approval requirement." },
+        { title: "Human decision and outcome", detail: "A person accepts or rejects. Accepting a recommendation that needs approval requires a written note, and the outcome is stored and retained for future recall." },
+      ],
+      flowCaption: "The investigation pipeline. Only the fourth step involves a model.",
+      decisions: [
+        { title: "Preprocess before the model", body: "Redaction, grouping and truncation happen first, in plain functions. That keeps secrets out of the prompt, shrinks the token count and makes the step easy to test." },
+        { title: "The backend owns risk", body: "A deterministic policy classifies each suggested action as a diagnostic or a change and rates it. Destructive verbs rate high, a change verb beats a read-only verb ('check and restart' is a change), and anything aimed at production is raised a level." },
+        { title: "Drop what the model invents", body: "Every evidence or memory reference in the response is checked against what was actually supplied. References that do not exist are removed and a warning is shown." },
+        { title: "Reuse identical runs", body: "A hash of the prompt version, model and payload means re-running the same investigation reuses the stored result and spends no tokens. 'Run again anyway' forces a fresh run and marks older suggestions as superseded." },
+        { title: "Memory is optional and visible", body: "If the memory service is down, calls are skipped for a short window instead of timing out on every request, and the model is told why there is no history rather than the field being silently left out." },
+        { title: "Providers behind interfaces", body: "The LLM and the memory service each sit behind a small interface, so tests use fakes and only one file touches the memory client." },
+      ],
+      security: [
+        { title: "Secrets redacted first", body: "Secrets are stripped by regex before any text reaches a model. The README is explicit that regex will not catch everything." },
+        { title: "Injection-like text is flagged", body: "Log lines that read like instructions to a model are marked, so a log cannot quietly steer the investigation." },
+        { title: "Nothing is executed", body: "No code path in the backend runs a command. Recommendations are text for a person." },
+        { title: "Approval is recorded", body: "Accepting a recommendation that requires approval fails without an approval note, and decisions are written to an audit trail." },
+      ],
+      stack: [
+        { group: "Backend", items: ["Python", "FastAPI", "SQLAlchemy 2", "Pydantic v2", "httpx", "SQLite by default"] },
+        { group: "AI", items: ["Groq (JSON output)", "Hindsight memory", "Versioned prompt"] },
+        { group: "Frontend", items: ["React 18", "TypeScript", "Vite", "React Router", "Vitest"] },
+        { group: "Delivery", items: ["pytest", "Docker Compose", "Evaluation harness"] },
+      ],
+      inspect: [
+        { label: "Repository", href: `${GH}/IncidentIQ` },
+        { label: "Risk policy", href: `${GH}/IncidentIQ/blob/main/backend/app/risk.py` },
+        { label: "Redaction and preprocessing", href: `${GH}/IncidentIQ/blob/main/backend/app/preprocess.py` },
+        { label: "Investigation and validation", href: `${GH}/IncidentIQ/blob/main/backend/app/investigation.py` },
+        { label: "Backend tests", href: `${GH}/IncidentIQ/tree/main/backend/tests` },
+      ],
+      limits: [
+        "The memory-service calls were written against the installed client's signatures but have not been run against a live memory server. Only the failure path was exercised.",
+        "Real-model investigation quality, token savings and the memory ablation have not been measured. An evaluation harness is included for that, and it needs live services.",
+        "There is no login. A shared-secret token is a stopgap and the UI does not send it, so this is not ready to host publicly.",
+        "Investigations run inside the request and take a while; there is no job queue.",
+        "Risk classification is keyword-based and deliberately conservative. It is a guardrail, not proof that an action is safe.",
+        "The Docker Compose file has not been run.",
+      ],
+    },
+  },
   {
     slug: "codepilot-ai",
     name: "CodePilot AI",
@@ -140,6 +218,138 @@ export const projects: Project[] = [
         "The repository contains no dashboard screenshots, so none are shown. The cover image is decorative.",
       ],
     },
+  },
+  {
+    slug: "hearthnet",
+    name: "HearthNet",
+    tagline: "When a warmth hub closes, the AI suggests and a person approves.",
+    summary:
+      "A serverless community warmth network built for AWS Winter Hacks 2026. People reserve places and blankets at hubs; when a hub closes, the system proposes where each reservation could move and a person approves every move.",
+    category: "Cloud / full-stack",
+    group: "competition",
+    kind: "Hackathon project (team of two)",
+    roleNote: "Team Core Vortex, two people, AWS Winter Hacks 2026. I owned the product and the frontend. The repository is a single commit, so its history does not show who wrote what.",
+    stack: ["React 19", "TypeScript", "Vite", "Tailwind v4", "AWS SAM", "Lambda", "DynamoDB", "Cognito", "API Gateway", "Python"],
+    stats: [
+      { value: "44", label: "backend tests" },
+      { value: "32", label: "frontend tests" },
+      { value: "3", label: "roles" },
+    ],
+    image: hearthnetImg,
+    imageAlt: "Illustration of HearthNet: one closed community hub and two open ones, with dotted lines showing proposed reservation moves and a coordinator panel with an approve button.",
+    repoUrl: `${GH}/HearthNet`,
+    pipeline: ["Reserve", "Hub closes", "Plan moves", "Person approves"],
+    overview: [
+      "When a community warmth hub closes in cold weather, the people who booked a place there should not have to find out on their own. HearthNet lets people find and reserve a place and blankets at a hub. When a hub closes, it proposes where each affected reservation could move.",
+      "Three roles use it: community members, hub coordinators and a network administrator. The interface goes from cold to warm: a closed hub frosts the whole app, and each approved move warms it back toward amber, computed from real state.",
+      "It runs in two ways: a local demo entirely in the browser, and an AWS mode in which the same interface talks to a serverless backend that decides every outcome. All data in the project is synthetic.",
+    ],
+    highlights: [
+      { title: "Atomic reservations", body: "Creating a reservation is one DynamoDB transaction that checks the hub is open and has capacity, then writes the counters, the reservation, an idempotency record and an audit event together." },
+      { title: "Approval rechecks everything", body: "A plan is only advice made at one moment. At approval the server compares against the latest hub version and refuses, with a reason, if anything changed." },
+      { title: "The AI can only suggest", body: "The dispatcher has no permission to change hubs or reservations. An optional model draft is accepted only if every destination is also eligible under the deterministic rules; otherwise it falls back to rules." },
+      { title: "Server-side authorisation", body: "Roles come from the signed Cognito token and a hub assignment only an administrator can set. The browser's role menu is not trusted in AWS mode." },
+      { title: "One set of rules, two languages", body: "Shared test vectors are run by both the TypeScript and Python tests, so the browser preview and the server pick the same hub." },
+    ],
+    scope: [
+      {
+        tone: "built",
+        title: "Built and tested",
+        items: [
+          "Frontend: 32 tests, type-check, production build and a browser flow script, all run.",
+          "Backend: 44 tests against a DynamoDB emulator, and cfn-lint on the SAM template with no findings.",
+          "Local demo mode, three roles, and the cold-to-warm interface.",
+        ],
+      },
+      {
+        tone: "prototype",
+        title: "Prototype only",
+        items: [
+          "Every hub, person and event is synthetic.",
+          "The last-place race test passes under an emulator, which proves the conditional-write logic, not DynamoDB's real concurrency.",
+        ],
+      },
+      {
+        tone: "planned",
+        title: "Not done or not verified",
+        items: [
+          "Deployment to a real AWS account was not done from the build environment.",
+          "The Strands and Bedrock agent: only the stub and fallback paths are tested.",
+          "Token refresh is not built; the ID token lasts an hour.",
+        ],
+      },
+    ],
+    limits: [
+      "The README states the AWS deployment is untested against a live account, and this page repeats that.",
+      "Reservations and plans are read with table scans, which suits a demo with a few rows and not scale.",
+      "The repository is a single commit, so authorship of the backend and frontend is described from the team split, not from the history.",
+      "No award or placement is claimed.",
+    ],
+  },
+  {
+    slug: "data-resilience",
+    name: "Automated Data Resilience",
+    tagline: "A backup is only real once you have restored it and compared every record.",
+    summary:
+      "An AWS pipeline that backs up DynamoDB tables to versioned, encrypted S3, proves each backup is intact with SHA-256, restores it into an isolated table, compares every record and measures recovery time.",
+    category: "Cloud / reliability",
+    group: "cloud",
+    kind: "Independent project",
+    roleNote: "Built by me, from a supplied implementation guide. All four commits in the repository are mine; the README lists where I departed from the guide.",
+    stack: ["Python", "Boto3", "Lambda", "DynamoDB", "S3", "EventBridge", "CloudWatch", "IAM", "Flask", "pytest", "moto"],
+    stats: [
+      { value: "75", label: "tests passing" },
+      { value: "3", label: "Lambda functions" },
+      { value: "3", label: "IAM roles" },
+    ],
+    image: resilienceImg,
+    imageAlt: "Illustration of the pipeline: source table, versioned backup, SHA-256 verification and restore into an isolated table, with a record-by-record comparison and a recovery drill timeline.",
+    repoUrl: `${GH}/automated-data-resilience`,
+    pipeline: ["Back up", "Verify SHA-256", "Restore", "Compare records"],
+    overview: [
+      "Most teams know whether a backup job ran. Fewer know whether the backup can actually be restored. This project backs up DynamoDB datasets to versioned S3, checks each backup against a SHA-256 hash, restores it into an isolated table, compares every attribute of every record and records how long recovery took.",
+      "Three Lambda functions do the work, each with its own least-privilege IAM role, scheduled by EventBridge and watched by CloudWatch alarms. A local Flask dashboard drives it, including a what-if simulator that asks what would happen if a table disappeared now.",
+    ],
+    highlights: [
+      { title: "Restore proves the backup", body: "The restore step validates and writes the same downloaded bytes, so nothing can change between the check and the use, and it refuses to write into a non-empty table." },
+      { title: "Every attribute is compared", body: "A matching row count does not prove correct data, so each attribute of each record is compared after restore." },
+      { title: "Separate roles", body: "The validator has neither backup nor restore write access. Backup, validation and restore each run under their own least-privilege role." },
+      { title: "What-if simulator", body: "A read-only tab that reports records lost, reverted or resurrected if a table were lost, how old the backup is against its schedule, and a rough restore-time estimate." },
+      { title: "Typed storage", body: "Records are stored as DynamoDB typed JSON, because a plain string conversion would turn numbers and sets into text." },
+    ],
+    scope: [
+      {
+        tone: "built",
+        title: "Built and tested",
+        items: [
+          "Three Lambda functions, shared code, IAM and bucket policy templates, schedules and alarm configuration.",
+          "75 tests pass locally against the moto AWS emulator; one real-AWS test is skipped by default.",
+          "Local dashboard with demo-only controls to corrupt a backup copy or simulate application writes.",
+        ],
+      },
+      {
+        tone: "prototype",
+        title: "Prototype only",
+        items: [
+          "The local demo uses an in-memory emulator and ten synthetic records per table.",
+          "The restore-time estimate is rough linear scaling from your own drills, not a measurement.",
+        ],
+      },
+      {
+        tone: "planned",
+        title: "Not done",
+        items: [
+          "Nothing has been deployed to or verified on a real AWS account.",
+          "Future work in the docs: point-in-time export, S3 Object Lock, cross-account copy, Step Functions for large restores.",
+        ],
+      },
+    ],
+    limits: [
+      "The README says plainly that the pipeline has not been deployed to a real AWS account.",
+      "Backups are not point-in-time, in-memory processing suits small and medium tables, and only partition-key tables are supported.",
+      "Integrity proves the restored data equals the backup, not that the source data was correct.",
+      "There is no signature or S3 Object Lock, so a privileged attacker could alter both a backup and its metadata.",
+    ],
   },
   {
     slug: "cryptonex",
@@ -346,6 +556,14 @@ export const projects: Project[] = [
 ];
 
 export const additional: Additional[] = [
+  {
+    name: "StudyTracker",
+    kind: "Independent project",
+    group: "fullstack",
+    note: "Manifest V3 Chrome extension that times study sessions per website. Local-only storage, no frameworks, no network requests, and a tracking core written as plain functions so it can be tested. Its Node test suite passes (52 tests); the README also keeps a manual checklist for behaviour only real Chrome can confirm.",
+    stack: ["JavaScript", "Chrome Extension (MV3)", "HTML", "CSS", "Node test runner"],
+    repoUrl: `${GH}/StudyTracker`,
+  },
   {
     name: "EnergyAI",
     kind: "Independent project",

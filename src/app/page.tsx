@@ -3,6 +3,7 @@ import {
   ContactSection,
   CredentialsSection,
   ExperienceSection,
+  InterestsSection,
   PresenceSection,
   ProjectsSection,
   ToolkitSection,
@@ -16,6 +17,7 @@ export default function Home() {
       <ExperienceSection />
       <ToolkitSection />
       <CredentialsSection />
+      <InterestsSection />
       <PresenceSection />
       <ContactSection />
     </>
